@@ -19,6 +19,7 @@ import torch
 
 from config_parser import load_config
 from evaluate import run_evaluate
+from finite_field import finite_field_rank
 from node import NODE
 from simulator import act_noise, calculate_reward, forward_data, getneighborNum, p_xor
 from utils.dqn_R import DQNAgent_R
@@ -367,7 +368,7 @@ def run_single_episode(*, nodelist, runtime: EpisodeRuntime, agent_s, agent_r):
 
     while source_send_count < runtime.max_source_sends:
         dest_idx = runtime.node_num - 1
-        round_dest_rank_before = np.linalg.matrix_rank(nodelist[dest_idx].datamemory)
+        round_dest_rank_before = finite_field_rank(nodelist[dest_idx].datamemory)
 
         if should_start_from_source:
             source_send_count += run_source_transmission_cycle(
@@ -404,7 +405,7 @@ def run_single_episode(*, nodelist, runtime: EpisodeRuntime, agent_s, agent_r):
         if processed_packets == 0:
             should_start_from_source = True
 
-            round_dest_rank_after = np.linalg.matrix_rank(nodelist[dest_idx].datamemory)
+            round_dest_rank_after = finite_field_rank(nodelist[dest_idx].datamemory)
             round_rank_add_des = round_dest_rank_after - round_dest_rank_before
             destination_bonus = calculate_reward(
                 runtime.K,
