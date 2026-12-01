@@ -277,6 +277,7 @@ INCdeep-LLM/
 ├─ node.py                        # source/relay node behavior
 ├─ config.py                      # core experiment hyperparameters
 ├─ config_topology.py             # network topology settings
+├─ finite_field.py                # GF(2) rank via Gaussian elimination
 ├─ data_processor.py              # data cleaning/file-name helpers
 ├─ reward_pipeline_cli.py         # stage1/stage2 pipeline CLI
 ├─ reward_pipeline_runner.py      # two-stage orchestration
@@ -292,6 +293,8 @@ INCdeep-LLM/
 ├─ models/
 │  ├─ checkpoints/                # local training outputs (untracked)
 │  └─ examples/                   # tracked demo checkpoints
+├─ tests/
+│  └─ test_finite_field_rank.py   # GF(2) rank unit tests
 └─ result/                        # evaluation and pipeline artifacts
 ```
 
