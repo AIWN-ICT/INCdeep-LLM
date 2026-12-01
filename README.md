@@ -37,6 +37,7 @@ LLM pipeline users must configure `.env` first.
 - [LLM reward pipeline](#llm-reward-pipeline)
 - [RL training and evaluation](#rl-training-and-evaluation)
 - [Key configuration](#key-configuration)
+- [Rank and decodability (GF(2))](#rank-and-decodability-gf2)
 - [Core repository structure](#core-repository-structure)
 - [Checkpoints policy](#checkpoints-policy)
 - [Minimal success checklist](#minimal-success-checklist)
@@ -248,6 +249,19 @@ Recommended settings:
 
 - Training: `EPISODES = 10000`, `Max_test = 100` (faster) or `1000` (more stable)
 - Inference-only test: `Max_test = 1000`
+
+---
+
+## Rank and decodability (GF(2))
+
+Coding vectors are XOR combinations of source packets (`simulator.p_xor`), so they live in GF(2). Every rank/decode/reward decision uses `finite_field.finite_field_rank`, which performs Gaussian elimination over GF(`field_size`) with modular inverses instead of the real-valued `np.linalg.matrix_rank` SVD estimate.
+
+The two definitions disagree on such packets: `[1, 1, 0]`, `[1, 0, 1]`, `[0, 1, 1]` sum to zero modulo 2 (rank 2), while the same rows are linearly independent over R (rank 3). Using the real-valued rank therefore overestimates decodability, so `forward_data` can pay a positive reward for a packet that adds no GF(2) rank, and the destination decode check (`finite_field_rank(dest_node.datamemory) == K`) can fire too early.
+
+- `CODING_FIELD_SIZE` (default `2`, defined in `finite_field.py`) selects the field. `field_size` must be prime, since every non-zero element needs a modular inverse; a composite size raises `ValueError`.
+- `finite_field_rank(matrix, field_size=CODING_FIELD_SIZE)` returns `0` for an empty buffer and accepts integral floats, so the existing `np.zeros(K)` buffers work unchanged.
+- Call sites: `simulator.forward_data` (rank gain / reward on loss and delivery), `evaluate.run_evaluate` (destination decode check), `train.run_single_episode` (per-round destination rank bonus).
+- `tests/test_finite_field_rank.py` cross-checks the implementation against an independent bitmask elimination, covers the GF(2)/R discrepancy, and asserts `forward_data` pays no reward for a non-rank-increasing packet (`python3 tests/test_finite_field_rank.py`).
 
 ---
 

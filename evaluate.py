@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from finite_field import finite_field_rank
 from node import NODE
 from simulator import act, forward_data, getneighborNum, p_xor
 
@@ -307,7 +308,7 @@ def run_evaluate(
             if processed_packets == 0:
                 should_start_from_source = True
                 dest_node = test_nodelist[node_num - 1]
-                dest_rank_ok = np.linalg.matrix_rank(dest_node.datamemory) == K
+                dest_rank_ok = finite_field_rank(dest_node.datamemory) == K
                 dest_unique_source_packets_ok = len(dest_node.received_source_send_ids) >= K
                 if dest_rank_ok and dest_unique_source_packets_ok:
                     break

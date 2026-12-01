@@ -10,6 +10,8 @@ import random
 
 import numpy as np
 
+from finite_field import finite_field_rank
+
 
 def act_noise(q, action_size, epsilon):
     """Sample an action using epsilon-greedy exploration.
@@ -105,23 +107,23 @@ def forward_data(nodelist, links, neighbor_M, node_id, data, K, M, extrinsic_rew
                 l_m = len(nodelist[i].datamemory)
                 for m in range(l_m):
                     temp_memory.append(nodelist[i].datamemory[m])
-                rank1 = np.linalg.matrix_rank(temp_memory)
+                rank1 = finite_field_rank(temp_memory)
                 rece_data = np.zeros(K)
                 for j in range(K):
                     rece_data[j] = data[j]
                 temp_memory.append(rece_data)
-                rank2 = np.linalg.matrix_rank(temp_memory)
+                rank2 = finite_field_rank(temp_memory)
                 rank_add_des = rank2 - rank1
                 reward = calculate_reward(K, rank_add_des, rank2, extrinsic_reward)
                 sum_reward += reward
             else:
                 nodelist[i].receive_flag = True
-                rank1 = np.linalg.matrix_rank(nodelist[i].datamemory)
+                rank1 = finite_field_rank(nodelist[i].datamemory)
                 rece_data = np.zeros(K)
                 for j in range(K):
                     rece_data[j] = data[j]
                 nodelist[i].datamemory.append(rece_data)
-                rank2 = np.linalg.matrix_rank(nodelist[i].datamemory)
+                rank2 = finite_field_rank(nodelist[i].datamemory)
                 rank_add_des = rank2 - rank1
                 reward = calculate_reward(K, rank_add_des, rank2, extrinsic_reward)
                 sum_reward += reward
